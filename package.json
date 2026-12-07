@@ -44,11 +44,11 @@
     "release": "pnpm changeset:version && pnpm changeset:publish"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.0.3",
-    "@types/node": "^26.6.6",
+    "@changesets/cli": "^3.1.0",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8",
-    "vitest": "^5.1.1"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
