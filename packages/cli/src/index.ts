@@ -2,7 +2,9 @@
 import { parseArgs } from "./args.js";
 import { runBuildMarkov } from "./commands/build-markov.js";
 import { runDescribe } from "./commands/describe.js";
+import { runGenerate } from "./commands/generate.js";
 import { runList } from "./commands/list.js";
+import { runRoll } from "./commands/roll.js";
 import { runScaffoldPack } from "./commands/scaffold-pack.js";
 import { runValidatePack } from "./commands/validate-pack.js";
 import { reportError, UsageError } from "./errors.js";
@@ -45,6 +47,21 @@ Commands:
       Describe a generator or table id and show a deterministic example
       (default seed: "example").
 
+  generate <generatorId> [--seed <s>] [--count <n>] [--key <k>]
+           [--pack-file <path>] [--json | --format json|md|csv]
+      Deterministically generate <count> results (default: seed "0",
+      count 1, key "cli"; count must be 1..1000). Result i is independent
+      of --count, so a shorter run is always a prefix of a longer one.
+      Text output prints one result per line; strings as-is, objects as
+      compact JSON. JSON: {seed, generator, key, count, results[]}.
+
+  roll <tableId> [--seed <s>] [--count <n>] [--key <k>]
+       [--pack-file <path>] [--json | --format json|md|foundry]
+      Roll a table <count> times (same defaults as generate). Text output
+      prints one roll's text per line. JSON: {seed, table, key, count,
+      results[]}. --format foundry exports the table itself as a Foundry
+      VTT v12 RollTable document (seed/count/key are ignored).
+
   help, --help, -h
       Show this message.
 
@@ -81,6 +98,12 @@ async function main(): Promise<void> {
       return;
     case "describe":
       await runDescribe(args);
+      return;
+    case "generate":
+      await runGenerate(args);
+      return;
+    case "roll":
+      await runRoll(args);
       return;
     default:
       throw new UsageError(`unknown command: ${args.command}`);
