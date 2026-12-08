@@ -1,5 +1,12 @@
 # @lexiconlang/supers
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [b9aedf2]
+  - @lexiconlang/packs@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
