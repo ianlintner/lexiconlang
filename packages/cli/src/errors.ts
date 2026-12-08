@@ -52,7 +52,12 @@ export function exitCodeFor(error: unknown): number {
 
 /** Print a failure to stderr and set process.exitCode from its mapped code. */
 export function reportError(error: unknown): void {
-  const message = error instanceof Error ? error.message : String(error);
-  console.error(`error: ${message}`);
-  process.exitCode = exitCodeFor(error);
+  // A closed stdout pipe (e.g. `... | head`) is not a user-facing error.
+  const code = isEpipe(error) ? EXIT_CODES.ok : exitCodeFor(error);
+  if (!isEpipe(error)) console.error(`error: ${error instanceof Error ? error.message : String(error)}`);
+  process.exitCode = code;
+}
+
+function isEpipe(error: unknown): boolean {
+  return error instanceof Error && (error as NodeJS.ErrnoException).code === "EPIPE";
 }

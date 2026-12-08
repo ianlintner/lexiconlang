@@ -100,6 +100,6 @@ whole manifest entries, not output values).
 | 1 | unexpected/internal error |
 | 2 | usage error (unknown command, missing/invalid argument) |
 | 3 | unknown generator/table/pack id |
-| 4 | pack load/validation failure (`PackValidationError`) |
+| 4 | pack load/validation failure (`PackValidationError`, invalid manifest or unreadable file) |
 
 JSON goes to stdout; diagnostics go to stderr.

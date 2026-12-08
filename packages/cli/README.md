@@ -87,7 +87,7 @@ lexiconlang describe lexiconlang.pirates/table/sea-encounter --seed voyage-7
 | 1 | Unexpected/internal error |
 | 2 | Usage error (unknown command, missing/invalid argument) |
 | 3 | Unknown generator/table/pack id |
-| 4 | Pack load/validation failure (`PackValidationError`) |
+| 4 | Pack load/validation failure (invalid manifest or unreadable `--pack-file`) |
 
 Diagnostics are written to stderr; `--json` writes only the JSON document to
 stdout.

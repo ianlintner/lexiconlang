@@ -1,4 +1,4 @@
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { copyFile, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -59,12 +59,45 @@ describe("describe CLI", () => {
     expect(exitCodeFor(new UsageError("missing id"))).toBe(2);
   });
 
-  it("maps a failed --pack-file load to exit code 4", async () => {
+  it("loads a valid pack from anywhere via --pack-file (root = file's directory)", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "lexcli-external-"));
+    const file = join(dir, "external.pack.json");
+    await copyFile(new URL("../fixtures/cli-test-fixture.pack.json", import.meta.url).pathname, file);
+    // cwd is the repository root, well outside `dir`; the load must still work.
+    const result = await describeResult({
+      command: "describe",
+      positional: ["cli.test.fixture/generator/harbor-sign"],
+      options: { "pack-file": file },
+    });
+    expect(result.pack).toBe("cli.test.fixture");
+    expect(typeof result.example).toBe("string");
+  });
+
+  it("maps a real invalid --pack-file manifest to a PackError (exit code 4)", async () => {
     const dir = await mkdtemp(join(tmpdir(), "lexcli-bad-"));
     const file = join(dir, "bad.pack.json");
     await writeFile(file, JSON.stringify({ formatVersion: 1, id: "bad" }));
-    await expect(describeResult({ command: "describe", positional: ["lexiconlang.pirates/generator/ship-name"], options: { "pack-file": file } }))
-      .rejects.toBeInstanceOf(PackError);
-    expect(exitCodeFor(new PackError("pack validation failed"))).toBe(4);
+    let caught: unknown;
+    try {
+      await describeResult({ command: "describe", positional: ["lexiconlang.pirates/generator/ship-name"], options: { "pack-file": file } });
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBeInstanceOf(PackError);
+    expect((caught as Error).message).not.toContain("escapes trusted root");
+    expect(exitCodeFor(caught)).toBe(4);
+  });
+
+  it("maps a missing --pack-file load failure to exit code 4", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "lexcli-missing-"));
+    const file = join(dir, "missing.pack.json");
+    let caught: unknown;
+    try {
+      await describeResult({ command: "describe", positional: ["lexiconlang.pirates/generator/ship-name"], options: { "pack-file": file } });
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBeInstanceOf(PackError);
+    expect(exitCodeFor(caught)).toBe(4);
   });
 });

@@ -19,6 +19,7 @@
     { "path": "../core" },
     { "path": "../catalog" },
     { "path": "../markov" },
+    { "path": "../modern" },
     { "path": "../packs" }
   ]
 }

@@ -7,6 +7,13 @@ import { runScaffoldPack } from "./commands/scaffold-pack.js";
 import { runValidatePack } from "./commands/validate-pack.js";
 import { reportError, UsageError } from "./errors.js";
 
+// Piping output into a short reader (`... | head`) closes stdout early;
+// Node emits EPIPE asynchronously on the stream, so handle it at the source.
+process.stdout.on("error", (error: NodeJS.ErrnoException) => {
+  if (error.code === "EPIPE") process.exit(0);
+  throw error;
+});
+
 const HELP = `lexiconlang — generative content toolkit
 
 Usage:
