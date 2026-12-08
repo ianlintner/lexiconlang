@@ -77,3 +77,38 @@ jobs:
           node packages/cli/dist/index.js build-markov ./_smoke/corpus.json --out ./_smoke/model.json --order 2
           test -s ./_smoke/model.json
           jq -e '.v == 1 and (.transitions | length) > 0' ./_smoke/model.json
+
+      - name: list and describe via CLI
+        run: |
+          node packages/cli/dist/index.js list --json | jq -e '(.packs|length) >= 30 and (.generators|length) > 0'
+          node packages/cli/dist/index.js describe lexiconlang.pirates/generator/ship-name --json | jq -e '.id == "lexiconlang.pirates/generator/ship-name" and .input and .output and .example != null'
+
+      - name: generate via CLI
+        run: |
+          mkdir -p ./_smoke
+          node packages/cli/dist/index.js generate lexiconlang.pirates/generator/ship-name --seed 1 --count 3 --json > ./_smoke/gen-a.json
+          jq -e '.seed=="1" and .generator=="lexiconlang.pirates/generator/ship-name" and .key=="cli" and .count==3 and (.results|length)==3' ./_smoke/gen-a.json
+          node packages/cli/dist/index.js generate lexiconlang.pirates/generator/ship-name --seed 1 --count 3 --json > ./_smoke/gen-b.json
+          cmp ./_smoke/gen-a.json ./_smoke/gen-b.json
+          node packages/cli/dist/index.js generate lexiconlang.pirates/generator/ship-name --seed 1 --count 5 --json | jq -e --slurpfile three ./_smoke/gen-a.json '(.results|length)==5 and .results[0:3]==$three[0].results'
+          if node packages/cli/dist/index.js generate lexiconlang.pirates/generator/ship-name --count 0 2>/dev/null; then exit 1; else test $? -eq 2; fi
+          if node packages/cli/dist/index.js generate lexiconlang.pirates/generator/no-such 2>/dev/null; then exit 1; else test $? -eq 3; fi
+          node packages/cli/dist/index.js generate lexiconlang.pirates/generator/ship-name --seed 1 --count 3 > ./_smoke/gen.txt
+          test "$(wc -l < ./_smoke/gen.txt)" -eq 3
+          node packages/cli/dist/index.js generate lexiconlang.pirates/generator/ship-name --seed 1 --count 3 --format csv > ./_smoke/gen.csv
+          test "$(head -1 ./_smoke/gen.csv | tr -d '\r')" = "index,value"
+          node packages/cli/dist/index.js generate lexiconlang.pirates/generator/ship-name --seed 1 --count 3 --format md > ./_smoke/gen.md
+          head -1 ./_smoke/gen.md | grep -qx '# lexiconlang.pirates/generator/ship-name'
+
+      - name: roll via CLI
+        run: |
+          mkdir -p ./_smoke
+          node packages/cli/dist/index.js roll lexiconlang.pirates/table/sea-encounter --seed 1 --count 2 --json | jq -e '.seed=="1" and .table=="lexiconlang.pirates/table/sea-encounter" and .key=="cli" and .count==2 and (.results|length)==2 and .results[0].text'
+          node packages/cli/dist/index.js roll lexiconlang.pirates/table/sea-encounter --format foundry > ./_smoke/sea.json
+          jq -e '.name=="lexiconlang.pirates/table/sea-encounter" and (.description|startswith("Exported from lexiconlang lexiconlang.pirates@")) and .replacement==true and .displayRoll==true and (.results|length)>0 and all(.results[]; (.range|length)==2) and all(.results[]; .drawn==false and .type=="text")' ./_smoke/sea.json
+          jq -e '.results as $r | ($r[0].range == [1,$r[0].weight]) and (.formula == "1d" + ([$r[].weight]|add|tostring)) and all(range(1; $r|length); . as $i | $r[$i].range[0] == ($r[$i-1].range[1]+1))' ./_smoke/sea.json
+          node packages/cli/dist/index.js roll lexiconlang.pirates/table/weather-portent --format foundry | jq -e '.formula=="1d6" and (.results|length)==5 and .results[0].range==[1,2]'
+          if node packages/cli/dist/index.js roll lexiconlang.pirates/table/no-such 2>/dev/null; then exit 1; else test $? -eq 3; fi
+          if node packages/cli/dist/index.js roll lexiconlang.pirates/table/sea-encounter --format csv 2>/dev/null; then exit 1; else test $? -eq 2; fi
+          node packages/cli/dist/index.js roll lexiconlang.pirates/table/sea-encounter --seed 1 --count 4 > ./_smoke/roll.txt
+          test "$(wc -l < ./_smoke/roll.txt)" -eq 4
