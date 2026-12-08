@@ -10,6 +10,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./pack.json": "./data/historical-medieval.pack.json",
     "./pack": {
       "types": "./dist/pack.d.ts",
       "import": "./dist/pack.js"

@@ -9,7 +9,8 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./pack.json": "./src/fantasy.pack.json"
   },
   "files": [
     "dist",

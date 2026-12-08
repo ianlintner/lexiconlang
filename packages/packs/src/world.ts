@@ -23,6 +23,7 @@ interface WorldState {
   bases: Map<string, BaseData>;
   grammars: Map<string, Extract<PackManifestV1["grammars"][number], { rules: unknown }>>;
   tables: Map<string, PackManifestV1["tables"][number]>;
+  tableOwners: Map<string, string>;
   generators: Map<string, GeneratorData>;
   compiled: Map<string, Generator<unknown>>;
   externalString: Map<string, Generator<string>>;
@@ -43,6 +44,7 @@ export function createWorld(options: CreateWorldOptions): World {
     bases: new Map(),
     grammars: new Map(),
     tables: new Map(),
+    tableOwners: new Map(),
     generators: new Map(),
     compiled: new Map(),
     externalString: new Map(),
@@ -80,6 +82,23 @@ export function createWorld(options: CreateWorldOptions): World {
     },
     generateItem<T = PackJson>(id: string, key: string, index: number, genOptions: GenerateOptions = {}): T {
       return generateAt(state, options.seed, id, key, genOptions, index) as T;
+    },
+    tables() {
+      return [...state.tableOwners.entries()]
+        .map(([id, pack]) => {
+          const table = state.tables.get(id)!;
+          return { id, pack, mode: table.mode, entries: table.entries.length } as const;
+        })
+        .sort((a, b) => a.id.localeCompare(b.id));
+    },
+    roll(tableId: string, key: string, index?: number): TableRoll {
+      const table = state.tables.get(tableId);
+      if (!table) fail([{ code: "REFERENCE", pointer: `/tables/${tableId}`, message: `unknown table ${tableId}` }]);
+      let ctx = createContext({ seed: options.seed, registry: state.registry })
+        .child(`table:${tableId}`)
+        .child(`key:${key}`);
+      if (index !== undefined) ctx = ctx.child(`item:${index}`);
+      return rollTable(table, ctx, state.tableHost);
     },
     list() { return [...state.descriptors.values()].sort((a, b) => a.id.localeCompare(b.id)); },
     describe(id: string) {
@@ -131,6 +150,7 @@ function install(state: WorldState, pack: LoadedPack): void {
     bases: new Map(state.bases),
     grammars: new Map(state.grammars),
     tables: new Map(state.tables),
+    tableOwners: new Map(state.tableOwners),
     generators: new Map(state.generators),
     compiled: new Map(state.compiled),
     externalString: new Map(state.externalString),
@@ -145,7 +165,10 @@ function install(state: WorldState, pack: LoadedPack): void {
   for (const [i, base] of (pack.manifest.bases ?? []).entries()) claim(base.id, `/bases/${i}/id`);
   for (const [i, culture] of pack.manifest.cultures.entries()) claim(culture.id, `/cultures/${i}/id`);
   for (const [i, grammar] of pack.manifest.grammars.entries()) claim(grammar.id, `/grammars/${i}/id`);
-  for (const [i, table] of pack.manifest.tables.entries()) claim(table.id, `/tables/${i}/id`);
+  for (const [i, table] of pack.manifest.tables.entries()) {
+    if (staged.tableOwners.has(table.id)) fail([{ code: "COLLISION", pointer: `/tables/${i}/id`, message: `resource id ${table.id} is already installed` }]);
+    staged.tableOwners.set(table.id, pack.manifest.id);
+  }
   for (const [i, generator] of pack.manifest.generators.entries()) claim(generator.id, `/generators/${i}/id`);
   if (state.installed.size + 1 > RESOURCE_MAX_COUNT) fail([{ code: "LIMIT", pointer: "", message: "too many packs in world" }]);
 
@@ -252,6 +275,7 @@ function install(state: WorldState, pack: LoadedPack): void {
   state.bases = staged.bases;
   state.grammars = staged.grammars;
   state.tables = staged.tables;
+  state.tableOwners = staged.tableOwners;
   state.generators = staged.generators;
   state.compiled = staged.compiled;
   state.externalString = staged.externalString;
@@ -331,6 +355,7 @@ interface StagedState {
   bases: Map<string, BaseData>;
   grammars: Map<string, PackManifestV1["grammars"][number]>;
   tables: Map<string, PackManifestV1["tables"][number]>;
+  tableOwners: Map<string, string>;
   generators: Map<string, GeneratorData>;
   compiled: Map<string, Generator<unknown>>;
   externalString: Map<string, Generator<string>>;

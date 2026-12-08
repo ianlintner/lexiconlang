@@ -10,6 +10,7 @@
       "types": "./dist/src/index.d.ts",
       "import": "./dist/src/index.js"
     },
+    "./pack.json": "./data/pirates.pack.json",
     "./package.json": "./package.json"
   },
   "files": ["dist", "data", "README.md", "PROVENANCE.md"],

@@ -26,6 +26,7 @@ export type {
   ResourceId,
   SensitivityData,
   TableData,
+  TableDescriptor,
   TableResult,
   WeightedData,
   World,

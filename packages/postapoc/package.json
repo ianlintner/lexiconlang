@@ -11,6 +11,7 @@
       "types": "./dist/src/index.d.ts",
       "import": "./dist/src/index.js"
     },
+    "./pack.json": "./src/postapoc.pack.json",
     "./postapoc.pack.json": "./src/postapoc.pack.json",
     "./package.json": "./package.json"
   },
