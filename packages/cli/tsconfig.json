@@ -6,7 +6,9 @@
     "types": ["node"],
     "paths": {
       "@lexiconlang/core": ["../core/src/index.ts"],
+      "@lexiconlang/catalog": ["../catalog/src/index.ts"],
       "@lexiconlang/markov": ["../markov/src/index.ts"],
+      "@lexiconlang/modern/pack.json": ["../modern/src/modern.pack.json"],
       "@lexiconlang/packs": ["../packs/src/index.ts"],
       "@lexiconlang/packs/node": ["../packs/src/node.ts"]
     }
@@ -15,6 +17,7 @@
   "exclude": ["src/**/*.test.ts", "dist"],
   "references": [
     { "path": "../core" },
+    { "path": "../catalog" },
     { "path": "../markov" },
     { "path": "../packs" }
   ]
