@@ -1,5 +1,13 @@
 # @lexiconlang/bases
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [b9aedf2]
+  - @lexiconlang/packs@0.3.0
+  - @lexiconlang/language@0.4.0
+
 ## 0.2.0
 
 ### Minor Changes

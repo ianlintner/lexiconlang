@@ -1,6 +1,6 @@
 {
   "name": "@lexiconlang/catalog",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Built-in pack catalog: browser-safe aggregation of all shipped LexiconLang manifests and one-world assembly",
   "type": "module",
   "main": "./dist/src/index.js",

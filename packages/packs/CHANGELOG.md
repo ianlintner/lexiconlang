@@ -1,5 +1,15 @@
 # @lexiconlang/packs
 
+## 0.3.0
+
+### Minor Changes
+
+- b9aedf2: Add release metadata for PR #64 (LX-TOOLS built-in pack catalog and World table API): introduce `@lexiconlang/catalog`, expose the additive World table API from `@lexiconlang/packs`, and add uniform `./pack.json` manifest export subpaths to the nine genre packages whose manifests the catalog aggregates.
+
+### Patch Changes
+
+- @lexiconlang/language@0.4.0
+
 ## 0.2.0
 
 ### Minor Changes

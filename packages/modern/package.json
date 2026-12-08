@@ -1,6 +1,6 @@
 {
   "name": "@lexiconlang/modern",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Modern-day genre content pack for lexiconlang — names, cities, companies, streets",
   "type": "module",
   "main": "./dist/index.js",
