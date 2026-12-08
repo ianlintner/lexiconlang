@@ -2,6 +2,8 @@
 // Supports: --flag, --key=value, --key value, positional args.
 // Boolean flags negated with --no-flag.
 
+import { UsageError } from "./errors.js";
+
 export interface ParsedArgs {
   command?: string;
   positional: string[];
@@ -55,7 +57,7 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
 export function requireOption(args: ParsedArgs, key: string): string {
   const v = args.options[key];
   if (typeof v !== "string") {
-    throw new Error(`missing required --${key}`);
+    throw new UsageError(`missing required --${key}`);
   }
   return v;
 }
@@ -64,6 +66,6 @@ export function intOption(args: ParsedArgs, key: string, fallback: number): numb
   const v = args.options[key];
   if (v === undefined || v === true || v === false) return fallback;
   const n = Number.parseInt(v, 10);
-  if (Number.isNaN(n)) throw new Error(`--${key} must be an integer`);
+  if (Number.isNaN(n)) throw new UsageError(`--${key} must be an integer`);
   return n;
 }

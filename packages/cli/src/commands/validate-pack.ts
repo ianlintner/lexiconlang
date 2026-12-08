@@ -2,10 +2,11 @@ import { loadPackFile } from "@lexiconlang/packs/node";
 import { PackValidationError } from "@lexiconlang/packs";
 import { resolve } from "node:path";
 import type { ParsedArgs } from "../args.js";
+import { PackError, UsageError, exitCodeFor } from "../errors.js";
 
 export async function runValidatePack(args: ParsedArgs): Promise<void> {
   const file = args.positional[0];
-  if (!file) throw new Error("usage: lexiconlang validate-pack <file> [--root <dir>]");
+  if (!file) throw new UsageError("usage: lexiconlang validate-pack <file> [--root <dir>]");
   const root = resolve((args.options["root"] as string | undefined) ?? ".");
   try {
     const pack = await loadPackFile(file, { root });
@@ -16,7 +17,7 @@ export async function runValidatePack(args: ParsedArgs): Promise<void> {
   } catch (error) {
     if (error instanceof PackValidationError) {
       for (const d of error.diagnostics) console.error(`${d.code} ${d.pointer || "/"}: ${d.message}`);
-      process.exitCode = 1;
+      process.exitCode = exitCodeFor(new PackError(error.message));
       return;
     }
     throw error;

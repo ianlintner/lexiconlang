@@ -188,12 +188,18 @@ importers:
 
   packages/cli:
     dependencies:
+      '@lexiconlang/catalog':
+        specifier: workspace:*
+        version: link:../catalog
       '@lexiconlang/core':
         specifier: workspace:*
         version: link:../core
       '@lexiconlang/markov':
         specifier: workspace:*
         version: link:../markov
+      '@lexiconlang/modern':
+        specifier: workspace:*
+        version: link:../modern
       '@lexiconlang/packs':
         specifier: workspace:*
         version: link:../packs

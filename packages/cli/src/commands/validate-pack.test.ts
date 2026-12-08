@@ -49,7 +49,7 @@ describe("validate-pack CLI", () => {
     expect(log).not.toHaveBeenCalled();
     expect(err).toHaveBeenCalled();
     expect(err.mock.calls[0][0]).toMatch(/^SCHEMA /);
-    expect(process.exitCode).toBe(1);
+    expect(process.exitCode).toBe(4);
   });
 
   it("requires a file argument", async () => {

@@ -8,7 +8,7 @@ pnpm add -g @lexiconlang/cli
 npx @lexiconlang/cli ...
 ```
 
-Provides the `lexiconlang` binary with two commands.
+Provides the `lexiconlang` binary with the commands documented below.
 
 ## `build-markov`
 
@@ -58,3 +58,48 @@ Creates `./packages/noir/` with:
 
 Edit, fill in your morphemes and templates, and you have a new pack that
 plays nicely with the rest of the ecosystem.
+
+## `list`
+
+List the built-in catalog (plus an optional third-party pack) with `--pack`
+as an id filter and `--pack-file` as a loader:
+
+```bash
+lexiconlang list --pack lexiconlang.pirates
+lexiconlang list --json | jq '.packs | length'
+lexiconlang list --pack-file ./my-pack.pack.json --json
+```
+
+`--json` emits one newline-terminated document with stable key order:
+`{ "packs": [{ "id", "version", "generators", "tables" }], "generators": GeneratorDescriptor[], "tables": TableDescriptor[] }`.
+Every array is sorted by `id`. The catalog's excluded legacy bundle
+(`lexiconlang.modern`) appears in `packs` with zero counts because it has no v1
+descriptors. An unknown `--pack` id exits `3`.
+
+## `describe`
+
+Describe a generator or table id, with a deterministic example:
+
+```bash
+lexiconlang describe lexiconlang.pirates/generator/ship-name --json
+lexiconlang describe lexiconlang.pirates/table/sea-encounter --seed voyage-7
+```
+
+Generator output: `{ "kind": "generator", ...GeneratorDescriptor, "example": ... }`.
+Table output: `{ "kind": "table", ...TableDescriptor, "example": TableRoll }`.
+The default seed is `"example"`, and `--pack-file` adds a third-party pack.
+No JSON Schema currently describes an individual `output` kind, so
+`outputSchema` is omitted (the schemas in `@lexiconlang/packs/schema` describe
+whole manifest entries, not output values).
+
+## Exit codes
+
+| Code | Meaning |
+| ---- | ------- |
+| 0 | success |
+| 1 | unexpected/internal error |
+| 2 | usage error (unknown command, missing/invalid argument) |
+| 3 | unknown generator/table/pack id |
+| 4 | pack load/validation failure (`PackValidationError`, invalid manifest or unreadable file) |
+
+JSON goes to stdout; diagnostics go to stderr.
