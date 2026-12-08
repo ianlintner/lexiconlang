@@ -1,0 +1,54 @@
+{
+  "name": "@lexiconlang/catalog",
+  "version": "0.1.0",
+  "description": "Built-in pack catalog: browser-safe aggregation of all shipped LexiconLang manifests and one-world assembly",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "license": "MIT",
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lexiconlang/bases": "workspace:*",
+    "@lexiconlang/core": "workspace:*",
+    "@lexiconlang/cyberpunk": "workspace:*",
+    "@lexiconlang/espionage": "workspace:*",
+    "@lexiconlang/fantasy": "workspace:*",
+    "@lexiconlang/grimdark": "workspace:*",
+    "@lexiconlang/historical-medieval": "workspace:*",
+    "@lexiconlang/horror": "workspace:*",
+    "@lexiconlang/modern": "workspace:*",
+    "@lexiconlang/mythology": "workspace:*",
+    "@lexiconlang/packs": "workspace:*",
+    "@lexiconlang/pirates": "workspace:*",
+    "@lexiconlang/postapoc": "workspace:*",
+    "@lexiconlang/steampunk": "workspace:*",
+    "@lexiconlang/supers": "workspace:*",
+    "@lexiconlang/weird-west": "workspace:*",
+    "@lexiconlang/wuxia": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -125,6 +125,67 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/catalog:
+    dependencies:
+      '@lexiconlang/bases':
+        specifier: workspace:*
+        version: link:../bases
+      '@lexiconlang/core':
+        specifier: workspace:*
+        version: link:../core
+      '@lexiconlang/cyberpunk':
+        specifier: workspace:*
+        version: link:../cyberpunk
+      '@lexiconlang/espionage':
+        specifier: workspace:*
+        version: link:../espionage
+      '@lexiconlang/fantasy':
+        specifier: workspace:*
+        version: link:../fantasy
+      '@lexiconlang/grimdark':
+        specifier: workspace:*
+        version: link:../grimdark
+      '@lexiconlang/historical-medieval':
+        specifier: workspace:*
+        version: link:../historical-medieval
+      '@lexiconlang/horror':
+        specifier: workspace:*
+        version: link:../horror
+      '@lexiconlang/modern':
+        specifier: workspace:*
+        version: link:../modern
+      '@lexiconlang/mythology':
+        specifier: workspace:*
+        version: link:../mythology
+      '@lexiconlang/packs':
+        specifier: workspace:*
+        version: link:../packs
+      '@lexiconlang/pirates':
+        specifier: workspace:*
+        version: link:../pirates
+      '@lexiconlang/postapoc':
+        specifier: workspace:*
+        version: link:../postapoc
+      '@lexiconlang/steampunk':
+        specifier: workspace:*
+        version: link:../steampunk
+      '@lexiconlang/supers':
+        specifier: workspace:*
+        version: link:../supers
+      '@lexiconlang/weird-west':
+        specifier: workspace:*
+        version: link:../weird-west
+      '@lexiconlang/wuxia':
+        specifier: workspace:*
+        version: link:../wuxia
+    devDependencies:
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+
   packages/cli:
     dependencies:
       '@lexiconlang/core':

@@ -1,3 +1,5 @@
+import type { TableRoll } from "./table.js";
+
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
 export type PackId = string;
@@ -240,10 +242,25 @@ export interface World {
   context(): import("@lexiconlang/core").Context;
   generate<T = Json>(id: string, key: string, options?: GenerateOptions): T;
   generateItem<T = Json>(id: string, key: string, index: number, options?: GenerateOptions): T;
+  /** All installed tables, sorted by id. */
+  tables(): readonly TableDescriptor[];
+  /** Roll an installed table with deterministic per-table/per-key derivation. */
+  roll(tableId: string, key: string, index?: number): TableRoll;
   list(): readonly GeneratorDescriptor[];
   describe(id: string): GeneratorDescriptor;
   clearCaches(): void;
 }
+
+/** A table registered by an installed pack. */
+export interface TableDescriptor {
+  id: string;
+  pack: PackId;
+  mode: "weighted" | "dice";
+  entries: number;
+}
+
+/** Result of rolling a table through a world. */
+export type { TableRoll } from "./table.js";
 
 export class PackValidationError extends Error {
   readonly diagnostics: readonly PackDiagnostic[];

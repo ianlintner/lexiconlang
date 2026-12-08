@@ -10,6 +10,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./pack.json": "./src/horror.pack.json",
     "./horror.pack.json": "./src/horror.pack.json",
     "./package.json": "./package.json"
   },
