@@ -82,6 +82,7 @@ export default defineConfig({
             { text: "@lexiconlang/glyphs", link: "/packages/glyphs" },
             { text: "@lexiconlang/bases", link: "/packages/bases" },
             { text: "@lexiconlang/packs", link: "/packages/packs" },
+            { text: "@lexiconlang/catalog", link: "/packages/catalog" },
           ],
         },
         {

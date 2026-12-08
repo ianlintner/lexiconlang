@@ -26,6 +26,14 @@ const world = createWorld({ seed: "demo" });
 world.use(definePack(basePack(norse)));
 ```
 
+## Table API
+
+`world.tables()` lists installed tables as sorted `TableDescriptor` records
+(`id`, `pack`, `mode`, `entries`). `world.roll(tableId, key, index?)` rolls a
+table deterministically from a context derived from the table id and key
+(plus the item index when provided). Unknown table ids throw a
+`PackValidationError` with code `REFERENCE`.
+
 ## Validation
 
 `validatePack(manifest)` returns a list of structured diagnostics (code +
