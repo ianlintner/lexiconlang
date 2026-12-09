@@ -43,6 +43,7 @@ content for a setting.
 | Package                          | What it provides                                                            |
 | -------------------------------- | --------------------------------------------------------------------------- |
 | [`@lexiconlang/cli`](/packages/cli) | `lexiconlang` binary — `build-markov`, `scaffold-pack`                      |
+| [`@lexiconlang/mcp`](/packages/mcp) | stdio MCP server exposing generation, table rolls and language building    |
 
 ## Common properties
 
