@@ -210,6 +210,14 @@ async function loadPackInto(input: ToolInput, loadedPacks: LoadedPack[], packRoo
     }
     throw new ToolError("PACK_INVALID", error instanceof Error ? error.message : String(error));
   }
+  // Validate installability before committing the pack to the session. World
+  // installation rejects duplicate/conflicting pack ids and resource collisions;
+  // without this preflight a rejected pack would poison every later call.
+  try {
+    worldFor("example", [...loadedPacks, pack]);
+  } catch (error) {
+    throw new ToolError("PACK_INVALID", error instanceof Error ? error.message : String(error));
+  }
   loadedPacks.push(pack);
   return {
     id: pack.manifest.id,

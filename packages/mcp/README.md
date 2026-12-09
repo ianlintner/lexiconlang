@@ -69,6 +69,14 @@ All tool errors are MCP tool errors with a stable `code`: `USAGE`,
 | `build_language` | `{ base, seed, words? (1..200), names? (1..50) }` | `{ base, seed, lexicon: [{ meaning, form }], names }` |
 | `load_pack` | exactly one of `{ json }` or `{ path }` | `{ id, version, generators, tables }` |
 
+Input schemas are declared with zod for the SDK, so malformed argument types
+are rejected by the SDK before a handler runs; the client then receives the
+SDK's validation error rather than a `code`-tagged tool error. Handler-level
+checks (ranges, unknown ids, invalid packs) return the stable `code` values
+above. `load_pack` also preflights installation into a scratch world: a pack
+whose id/version or resource ids collide with the session or built-ins is
+rejected with `PACK_INVALID` and the session remains usable.
+
 `base` must be one of `@lexiconlang/bases`' `BASE_SLUGS`. Every generation
 result includes its derivation `path`, e.g.
 `generator:lexiconlang.pirates/generator/ship-name/key:mcp/item:0`.

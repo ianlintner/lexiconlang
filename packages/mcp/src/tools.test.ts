@@ -103,6 +103,25 @@ describe("MCP tool handlers", () => {
     await expect(session().call("load_pack", { json: "not json" })).rejects.toMatchObject({ code: "PACK_INVALID" });
   });
 
+  it("rejects a pack that cannot be installed without poisoning the session", async () => {
+    const manifest = (id: string, version: string) => JSON.stringify({
+      formatVersion: 1, id, version, license: "CC0-1.0",
+      description: "unit fixture", provenance: [], depends: [], extends: [],
+      requires: [], cultures: [], meaningPacks: [], grammars: [], tables: [], corpora: [], markovModels: [], generators: [],
+    });
+    const s = session();
+    expect(await s.call("load_pack", { json: manifest("mcp.duplicate", "1.0.0") })).toMatchObject({ id: "mcp.duplicate", version: "1.0.0" });
+    await expect(s.call("load_pack", { json: manifest("mcp.duplicate", "2.0.0") })).rejects.toMatchObject({ code: "PACK_INVALID" });
+    // Session remains usable after the rejected load.
+    expect(await s.call("list_packs")).toMatchObject({ packs: expect.any(Array) });
+    expect(await s.call("generate", { id: KNOWN_GENERATOR, seed: "s" })).toHaveProperty("results");
+
+    const builtin = session();
+    await expect(builtin.call("load_pack", { json: manifest("lexiconlang.pirates", "9.9.9") })).rejects.toMatchObject({ code: "PACK_INVALID" });
+    expect(await builtin.call("list_packs")).toMatchObject({ packs: expect.any(Array) });
+    expect(await builtin.call("generate", { id: KNOWN_GENERATOR, seed: "s" })).toHaveProperty("results");
+  });
+
   it("maps unknown tools to USAGE and rejects out-of-range counts", async () => {
     await expect(session().call("nope", {})).rejects.toBeInstanceOf(ToolError);
     await expect(session().call("generate", { id: KNOWN_GENERATOR, seed: "1", count: 0 })).rejects.toMatchObject({ code: "USAGE" });
