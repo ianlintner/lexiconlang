@@ -107,7 +107,10 @@ export default defineConfig({
         },
         {
           text: "Tooling",
-          items: [{ text: "@lexiconlang/cli", link: "/packages/cli" }],
+          items: [
+            { text: "@lexiconlang/cli", link: "/packages/cli" },
+            { text: "@lexiconlang/mcp", link: "/packages/mcp" },
+          ],
         },
       ],
     },

@@ -25,6 +25,7 @@
     { "path": "./packages/weird-west" },
     { "path": "./packages/mythology" },
     { "path": "./packages/espionage" },
-    { "path": "./packages/catalog" }
+    { "path": "./packages/catalog" },
+    { "path": "./packages/mcp" }
   ]
 }

@@ -43,6 +43,8 @@ export default defineConfig({
       "@lexiconlang/catalog": new URL("./packages/catalog/src/index.ts", import.meta.url).pathname,
       "@lexiconlang/grammar": new URL("./packages/grammar/src/index.ts", import.meta.url).pathname,
       "@lexiconlang/language": new URL("./packages/language/src/index.ts", import.meta.url).pathname,
+      "@lexiconlang/bases": new URL("./packages/bases/src/index.ts", import.meta.url).pathname,
+      "@lexiconlang/mcp": new URL("./packages/mcp/src/index.ts", import.meta.url).pathname,
       "@lexiconlang/markov": new URL("./packages/markov/src/index.ts", import.meta.url).pathname,
       "@lexiconlang/fantasy": new URL("./packages/fantasy/src/index.ts", import.meta.url).pathname,
       "@lexiconlang/scifi": new URL("./packages/scifi/src/index.ts", import.meta.url).pathname,

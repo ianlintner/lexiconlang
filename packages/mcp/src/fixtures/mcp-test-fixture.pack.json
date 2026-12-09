@@ -1,0 +1,63 @@
+{
+  "$schema": "https://lexiconlang.dev/schemas/pack-v1.schema.json",
+  "formatVersion": 1,
+  "id": "mcp.test.fixture",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "description": "Original CC0 fixture pack for the lexiconlang MCP tests",
+  "provenance": [
+    {
+      "id": "original-mcp-fixture",
+      "source": "original:mcp.test.fixture",
+      "title": "MCP test fixture data",
+      "creator": "lexiconlang contributors",
+      "license": "CC0-1.0",
+      "attribution": "Original synthetic data authored for lexiconlang tests. No third-party content.",
+      "modifications": "None",
+      "files": ["mcp-test-fixture.pack.json"]
+    }
+  ],
+  "depends": [],
+  "extends": [],
+  "requires": ["grammar-v1", "tables-v1"],
+  "cultures": [],
+  "meaningPacks": [],
+  "grammars": [
+    {
+      "id": "mcp.test.fixture/grammar/sign",
+      "start": "start",
+      "rules": [
+        {
+          "key": "start",
+          "choices": [
+            { "value": "A quiet harbor at dawn.", "weight": 1 },
+            { "value": "A lantern on the pier.", "weight": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "mcp.test.fixture/table/harbor",
+      "description": "A tiny oracle for MCP tests",
+      "tags": ["oracle", "test"],
+      "mode": "weighted",
+      "entries": [
+        { "key": "calm", "weight": 1, "result": { "type": "text", "text": "Calm water." } }
+      ]
+    }
+  ],
+  "corpora": [],
+  "markovModels": [],
+  "generators": [
+    {
+      "id": "mcp.test.fixture/generator/harbor-sign",
+      "description": "A short harbor sign",
+      "tags": ["text", "test"],
+      "output": "string",
+      "engine": "grammar-v1",
+      "grammar": "mcp.test.fixture/grammar/sign"
+    }
+  ]
+}
