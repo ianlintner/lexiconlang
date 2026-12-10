@@ -24,6 +24,7 @@ export default defineConfig({
 
     nav: [
       { text: "Guide", link: "/guide/getting-started", activeMatch: "/guide/" },
+      { text: "Playground", link: "/playground", activeMatch: "/playground" },
       { text: "Packages", link: "/packages/", activeMatch: "/packages/" },
       {
         text: "v0.3",
