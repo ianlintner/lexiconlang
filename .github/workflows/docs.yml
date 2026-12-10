@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "docs-site/**"
+      - "packages/*/src/**"
+      - "packages/*/data/**"
+      - "packages/*/package.json"
       - "packages/**/README.md"
       - "README.md"
       - ".github/workflows/docs.yml"
