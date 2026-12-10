@@ -1,5 +1,12 @@
 # @lexiconlang/historical-medieval
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [ef5df41]
+  - @lexiconlang/packs@0.3.1
+
 ## 0.2.1
 
 ### Patch Changes
