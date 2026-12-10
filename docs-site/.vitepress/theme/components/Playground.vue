@@ -1,42 +1,70 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { onMounted, ref } from "vue";
 import {
   DEFAULT_KEY,
   DEFAULT_SEED,
   groupOptions,
+  isTableValue,
   listOptions,
   parseQuery,
   runPlayground,
   serializeQuery,
+  type PlaygroundKind,
   type PlaygroundOption,
   type PlaygroundRequest,
   type PlaygroundResult,
   type WorldLike,
 } from "../playground-core";
 
-type Loaded = { world: WorldLike; options: PlaygroundOption[] };
+type Loaded = { world: WorldLike; options: PlaygroundOption[]; seed: string };
 
 const loaded = ref<Loaded | null>(null);
 const loadError = ref("");
 const request = ref<PlaygroundRequest>(parseQuery(typeof location === "undefined" ? "" : location.search));
+const selectedKind = ref<PlaygroundKind | null>(null);
 const result = ref<PlaygroundResult | null>(null);
 const runError = ref("");
 const copied = ref("");
 
+/** Rebuild the world only when the seed actually changes, not on every input. */
+async function ensureWorld(): Promise<WorldLike | null> {
+  if (loaded.value && loaded.value.seed === request.value.seed) return loaded.value.world;
+  const { createBuiltinWorld } = await import("@lexiconlang/catalog");
+  const world = createBuiltinWorld({ seed: request.value.seed }) as unknown as WorldLike;
+  loaded.value = { world, options: listOptions(world), seed: request.value.seed };
+  loadError.value = "";
+  return world;
+}
+
+/** Resolve the selected option's kind from its stable select value. */
+function kindFromValue(value: string): PlaygroundKind {
+  return isTableValue(value) ? "table" : "generator";
+}
+
+/** Stable select value for the current bare id + kind selection. */
+function selectValue(): string {
+  return request.value.id ? `${selectedKind.value ?? "generator"}:${request.value.id}` : "";
+}
+
 async function generate(): Promise<void> {
   runError.value = "";
-  if (!loaded.value) return;
+  loadError.value = "";
   if (!request.value.id) {
     runError.value = "Pick a generator or table first.";
     return;
   }
   try {
-    result.value = runPlayground(loaded.value.world, request.value);
+    const world = await ensureWorld();
+    if (!world) return;
+    const kind = selectedKind.value ?? undefined;
+    result.value = runPlayground(world, request.value, kind);
     const query = serializeQuery(request.value);
     history.replaceState(null, "", `${location.pathname}${query ? `?${query}` : ""}`);
   } catch (error) {
     result.value = null;
-    runError.value = error instanceof Error ? error.message : String(error);
+    const message = error instanceof Error ? error.message : String(error);
+    if (!loaded.value) loadError.value = message;
+    else runError.value = message;
   }
 }
 
@@ -50,26 +78,27 @@ async function copy(text: string, label: string): Promise<void> {
   }
 }
 
+async function selectOption(value: string): Promise<void> {
+  // The select binds its stable value (`generator:<id>` / `table:<id>`), while
+  // the URL and the world API use the bare id. Keep both in sync.
+  selectedKind.value = kindFromValue(value);
+  request.value = { ...request.value, id: value.replace(/^(generator|table):/, "") };
+  result.value = null;
+}
+
 onMounted(async () => {
+  // The catalog is loaded lazily here, inside ClientOnly, so other docs pages
+  // never pull the builtin packs into their shared theme chunk.
   try {
-    // Lazy: only this page's chunk pulls in the builtin catalog and all packs.
-    const { createBuiltinWorld } = await import("@lexiconlang/catalog");
-    const world = createBuiltinWorld({ seed: request.value.seed }) as unknown as WorldLike;
-    loaded.value = { world, options: listOptions(world) };
     const query = parseQuery(location.search);
     request.value = query;
+    const world = await ensureWorld();
+    if (!world) return;
+    const match: PlaygroundKind | null = world.list().some((o) => o.id === query.id)
+      ? "generator"
+      : world.tables().some((t) => t.id === query.id) ? "table" : null;
+    selectedKind.value = match;
     if (query.id) await generate();
-  } catch (error) {
-    loadError.value = error instanceof Error ? error.message : String(error);
-  }
-});
-
-// A seed change rebuilds the world so its derived context matches the results.
-watch(() => request.value.seed, async (seed) => {
-  if (!loaded.value) return;
-  try {
-    const { createBuiltinWorld } = await import("@lexiconlang/catalog");
-    loaded.value.world = createBuiltinWorld({ seed }) as unknown as WorldLike;
   } catch (error) {
     loadError.value = error instanceof Error ? error.message : String(error);
   }
@@ -84,14 +113,14 @@ watch(() => request.value.seed, async (seed) => {
       <div class="pg-controls">
         <label>
           Pack / generator or table
-          <select v-model="request.id" @change="result = null">
+          <!-- One optgroup level only: HTML forbids nested optgroups. The
+               output type is plain text inside <option>, never a child element. -->
+          <select :value="selectValue()" @change="selectOption(($event.target as HTMLSelectElement).value)">
             <option value="" disabled>Choose…</option>
-            <optgroup v-for="group in groupOptions(loaded.options)" :key="group.pack" :label="group.pack">
-              <optgroup v-for="sub in group.groups" :key="sub.kind" :label="sub.kind === 'generator' ? 'Generators' : 'Tables'">
-                <option v-for="option in sub.options" :key="option.value" :value="option.id">
-                  {{ option.label }} <small>({{ option.output }})</small>
-                </option>
-              </optgroup>
+            <optgroup v-for="group in groupOptions(loaded.options)" :key="group.label" :label="group.label">
+              <option v-for="option in group.options" :key="option.value" :value="option.value">
+                {{ option.label }} ({{ option.output }})
+              </option>
             </optgroup>
           </select>
         </label>

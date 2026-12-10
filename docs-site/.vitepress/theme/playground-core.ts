@@ -85,8 +85,23 @@ export function listOptions(world: WorldLike): PlaygroundOption[] {
   return options;
 }
 
-/** Group options for `<optgroup>` rendering: pack -> kind -> options. */
-export function groupOptions(options: readonly PlaygroundOption[]): { pack: string; groups: { kind: PlaygroundKind; options: PlaygroundOption[] }[] }[] {
+/**
+ * Group options for a single level of `<optgroup>`: each group label is
+ * `<pack> — Generators` or `<pack> — Tables`. HTML does not permit an
+ * optgroup inside an optgroup, so pack and kind must share one level.
+ */
+export interface PlaygroundOptionGroup {
+  label: string;
+  options: PlaygroundOption[];
+}
+
+/** Public grouping shape retained for callers/tests that inspect pack + kind. */
+export interface PlaygroundGroupedOption extends PlaygroundOptionGroup {
+  pack: string;
+  kind: PlaygroundKind;
+}
+
+export function groupOptions(options: readonly PlaygroundOption[]): PlaygroundGroupedOption[] {
   const byPack = new Map<string, Map<PlaygroundKind, PlaygroundOption[]>>();
   for (const option of options) {
     let kinds = byPack.get(option.pack);
@@ -95,10 +110,24 @@ export function groupOptions(options: readonly PlaygroundOption[]): { pack: stri
     if (!group) kinds.set(option.kind, group = []);
     group.push(option);
   }
-  return [...byPack.entries()].map(([pack, kinds]) => ({
-    pack,
-    groups: [...kinds.entries()].map(([kind, list]) => ({ kind, options: list })),
-  }));
+  return [...byPack.entries()].flatMap(([pack, kinds]) =>
+    [...kinds.entries()].map(([kind, list]) => ({
+      pack,
+      kind,
+      label: `${pack} — ${kind === "generator" ? "Generators" : "Tables"}`,
+      options: list,
+    })),
+  );
+}
+
+/** Resolve the selected option's kind from its stable select value. */
+export function isTableValue(value: string): boolean {
+  return value.startsWith("table:");
+}
+
+/** Look up an option by its world id (the value stored in URL query params). */
+export function isTableId(world: WorldLike, id: string): boolean {
+  return listOptions(world).some((option) => option.id === id && option.kind === "table");
 }
 
 /** Parse shareable query parameters, filling defaults for missing values. */
@@ -128,8 +157,8 @@ export function formatItem(value: unknown): string {
 }
 
 /** Equivalent CLI command; shell-quoted so it can be copied verbatim. */
-export function cliCommand(request: PlaygroundRequest): string {
-  const command = isTableRequest(request) ? "roll" : "generate";
+export function cliCommand(request: PlaygroundRequest, kind?: PlaygroundKind): string {
+  const command = kind === undefined ? isTableRequest(request) ? "roll" : "generate" : kind === "table" ? "roll" : "generate";
   return `lexiconlang ${command} ${shellQuote(request.id)} --seed ${shellQuote(request.seed)} --count ${normalizeCount(request.count)} --key ${shellQuote(request.key)}`;
 }
 
@@ -138,17 +167,20 @@ function shellQuote(value: string): string {
 }
 
 function isTableRequest(request: PlaygroundRequest): boolean {
+  // Fallback for requests decoded from a URL, where the option list is not
+  // available. The UI passes the selected option's kind explicitly instead.
   return request.id.includes("/table/");
 }
 
 /** Run a request against an injected World. Results are count-independent. */
-export function runPlayground(world: WorldLike, request: PlaygroundRequest): PlaygroundResult {
+export function runPlayground(world: WorldLike, request: PlaygroundRequest, kind?: PlaygroundKind): PlaygroundResult {
   const count = normalizeCount(request.count);
+  const resolvedKind = kind ?? (isTableId(world, request.id) ? "table" : "generator");
   const lines: string[] = [];
   for (let i = 0; i < count; i++) {
-    lines.push(isTableRequest(request)
+    lines.push(resolvedKind === "table"
       ? formatItem(world.roll(request.id, request.key, i))
       : formatItem(world.generateItem(request.id, request.key, i)));
   }
-  return { lines, command: cliCommand(request) };
+  return { lines, command: cliCommand(request, resolvedKind) };
 }
