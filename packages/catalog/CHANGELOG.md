@@ -1,5 +1,26 @@
 # @lexiconlang/catalog
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [ef5df41]
+  - @lexiconlang/packs@0.3.1
+  - @lexiconlang/bases@0.2.2
+  - @lexiconlang/cyberpunk@0.2.2
+  - @lexiconlang/espionage@0.2.2
+  - @lexiconlang/fantasy@0.5.2
+  - @lexiconlang/grimdark@0.2.2
+  - @lexiconlang/historical-medieval@0.2.2
+  - @lexiconlang/horror@0.2.2
+  - @lexiconlang/mythology@0.2.2
+  - @lexiconlang/pirates@0.2.2
+  - @lexiconlang/postapoc@0.2.2
+  - @lexiconlang/steampunk@0.2.2
+  - @lexiconlang/supers@0.2.2
+  - @lexiconlang/weird-west@0.2.2
+  - @lexiconlang/wuxia@0.2.2
+
 ## 0.2.0
 
 ### Minor Changes

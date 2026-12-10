@@ -1,5 +1,13 @@
 # @lexiconlang/cli
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies [ef5df41]
+  - @lexiconlang/packs@0.3.1
+  - @lexiconlang/catalog@0.2.1
+
 ## 0.3.0
 
 ### Minor Changes

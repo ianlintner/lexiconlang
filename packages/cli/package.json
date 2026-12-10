@@ -1,6 +1,6 @@
 {
   "name": "@lexiconlang/cli",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "lexiconlang command-line tool: build Markov models, scaffold and validate packs, explore the built-in catalog",
   "type": "module",
   "main": "./dist/index.js",

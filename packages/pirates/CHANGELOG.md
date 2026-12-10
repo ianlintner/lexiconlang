@@ -1,5 +1,13 @@
 # @lexiconlang/pirates
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [ef5df41]
+  - @lexiconlang/packs@0.3.1
+  - @lexiconlang/language@0.4.0
+
 ## 0.2.1
 
 ### Patch Changes
