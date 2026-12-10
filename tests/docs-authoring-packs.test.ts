@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { loadPack, validatePack, type PackResolver } from "@lexiconlang/packs";
+import { createWorld, loadPack, validatePack, type PackResolver } from "@lexiconlang/packs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..");
@@ -81,5 +81,16 @@ describe("authoring-packs guide examples", () => {
       "harbor-norse": ["lexiconlang.bases.norse"],
     };
     expect(loaded.dependencies.map((p) => p.manifest.id)).toEqual(expected[name] ?? []);
+  });
+
+  it.each(examples)("$name's generators run in a world", async ({ text }) => {
+    const loaded = await loadPack(text, { resolver });
+    const world = createWorld({ seed: "guide-examples" });
+    for (const dependency of loaded.dependencies) world.use(dependency);
+    world.use(loaded);
+    for (const generator of loaded.manifest.generators) {
+      const result = world.generate(generator.id, "guide-key");
+      expect(result).toBeDefined();
+    }
   });
 });

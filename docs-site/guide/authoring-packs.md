@@ -117,7 +117,6 @@ fiction-inspired base shipped with the repository:
   "cultures": [{
     "id": "example.harbor-norse/culture/harbor",
     "extends": "lexiconlang.bases.norse/culture/default",
-    "meaningPacks": ["example.harbor-norse/meaning-pack/harbor"],
     "templates": {
       "ship": [{ "value": { "kind": "literal", "form": "Salt Wake", "translation": "salty trail" }, "weight": 1 }]
     }
@@ -141,17 +140,22 @@ fiction-inspired base shipped with the repository:
 ```
 
 Install the base before the child: `world.use(definePack(norseBase)).use(child)`.
-`depends` makes the base pack resolvable; `culture.extends` authorizes
-inheritance from its default culture. Child templates and meaning packs layer
-on top of the inherited base; see `packages/bases/src/registry.ts` for the
-`basePack()`/`cultureFor()` contract. A cross-pack `extends` target must be
-declared in `depends` or `extends` or validation fails.
+The base is declared in `extends`, which makes it resolvable and authorizes
+inheritance from its default culture. Culture `extends` layers the child's
+glyph classes and templates on top of the inherited base phonotactics; the
+pack-level meaning packs and templates supply the genre meanings. See
+`packages/bases/src/registry.ts` for the `basePack()`/`cultureFor()` contract.
+A culture's own `meaningPacks` is not an ID reference list; leave it out and
+declare reusable packs at the top level as shown here. A cross-pack
+`extends` target must be declared in `depends` or `extends` or validation
+fails.
 
 ## From the command line
 
 `lexiconlang` (from `@lexiconlang/cli`) can validate the pack and show what it
 contains before any TypeScript is written. With the `harbor.pack.json` from
-"From scratch" in the current directory:
+"From scratch" in the current directory (the CLI refuses pack paths outside
+the working directory):
 
 ```sh
 lexiconlang validate-pack harbor.pack.json
@@ -165,7 +169,7 @@ valid example.harbor@1.0.0 ad842dd35e73c74b6ec03b4aa18cce9781d78cb8b34a4a15ac96a
 and filters the listing by pack id:
 
 ```sh
-lexiconlang list --pack-file harbor.pack.json --pack example.harbor
+lexiconlang list --pack-file harbor.pack.json --pack example.harbor --json
 ```
 
 ```json
