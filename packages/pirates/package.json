@@ -27,7 +27,7 @@
     "@lexiconlang/packs": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "keywords": ["lexiconlang", "genre-pack", "pirates", "nautical"],
